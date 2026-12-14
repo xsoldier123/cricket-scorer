@@ -1,5 +1,7 @@
 export const STANDARD = { wideRuns: 1, nbRuns: 1, showNb: true, showLb: true, showRo: true, swapRuns: true, swapByes: true, swapWide: true, swapNb: true }
-export const rulesFor = settings => settings.mode === 'custom' ? settings : STANDARD
+export const rulesFor = settings => settings.mode === 'custom'
+  ? { ...settings, wideRuns: settings.wideRuns ? 1 : 0, nbRuns: settings.nbRuns ? 1 : 0 }
+  : STANDARD
 
 export const legal = b => b.x !== 'wd' && b.x !== 'nb'
 export const ov = n => `${Math.floor(n / 6)}.${n % 6}`
@@ -13,7 +15,7 @@ export function stats(m, i) {
     const offBat = b.x === '' || b.x === 'nb' ? b.r : 0
     const p = batter(b.s)
     batter(b.ns)
-    const q = (bowl[b.bw] ||= { balls: 0, r: 0, w: 0 })
+    const q = (bowl[b.bw] ||= { balls: 0, r: 0, w: 0, wd: 0, nb: 0 })
     runs += total
     extras += total - offBat
     p.r += offBat
@@ -22,6 +24,8 @@ export function stats(m, i) {
     if (offBat === 6) p.x++
     if (b.x !== 'b' && b.x !== 'lb') q.r += total
     if (legal(b)) { balls++; q.balls++ }
+    if (b.x === 'wd') q.wd++
+    if (b.x === 'nb') q.nb++
     if (b.w) { wkts++; p.out = true; if (b.w === 'W') q.w++ }
   }
   return { runs, wkts, balls, extras, bat, bowl }

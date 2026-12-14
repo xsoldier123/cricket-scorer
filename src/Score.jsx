@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { addBall, inningsOver, line, ov, result, stats, thisOver, undo } from './scoring'
+import { addBall, inningsOver, line, ov, result, stats, thisOver, undo, legal } from './scoring'
 
-export default function Score({ m, save, vibrate, rules }) {
+export default function Score({ m, save, rules }) {
   const [x, setX] = useState('')
   const [w, setW] = useState('')
   const [names, setNames] = useState({ s: m.s, ns: m.ns, bw: m.bw })
@@ -16,7 +16,6 @@ export default function Score({ m, save, vibrate, rules }) {
 
   const tap = runs => {
     save(addBall(cur, runs, x, w, rules))
-    if (w && vibrate) navigator.vibrate?.(200)
     setX(''); setW('')
   }
   const share = () => {
@@ -44,10 +43,13 @@ export default function Score({ m, save, vibrate, rules }) {
       </section>
       <div className="balls">
         {thisOver(m.inns[m.cur]).map((b, k) =>
-          <span key={k} className={b.w ? 'out' : b.r >= 4 ? 'boundary' : ''}>
-            {b.w ? `W${b.r || ''}` : b.x ? `${b.r || ''}${b.x}` : b.r}
+          <span key={k} className={[b.x, b.w && 'out', !b.w && !b.x && b.r >= 4 && 'boundary'].filter(Boolean).join(' ')}>
+            {ballText(b)}
           </span>)}
       </div>
+
+      {thisOver(m.inns[m.cur]).some(b => !legal(b)) &&
+        <p className="muted">Square Wd and Nb are extra deliveries, not counted in the 6 balls.</p>}
 
       {over && m.cur === 0 &&
         <button className="primary" onClick={() => save({ ...m, cur: 1, s: '', ns: '', bw: '' })}>Start 2nd innings</button>}
@@ -81,6 +83,12 @@ export default function Score({ m, save, vibrate, rules }) {
   )
 }
 
+function ballText(b) {
+  const extra = { wd: 'Wd', nb: 'Nb', b: 'B', lb: 'Lb' }[b.x]
+  if (!extra) return b.w ? `W${b.r || ''}` : b.r
+  return `${b.w ? 'W ' : ''}${extra}${b.r ? `+${b.r}` : ''}`
+}
+
 function Card({ m, i }) {
   if (!m.inns[i].length) return null
   const s = stats(m, i)
@@ -94,9 +102,9 @@ function Card({ m, i }) {
       </tbody></table>
       <p className="muted">Extras: {s.extras}</p>
       <table><tbody>
-        <tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>
+        <tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Wd</th><th>Nb</th><th>Econ</th></tr>
         {Object.entries(s.bowl).map(([n, q]) =>
-          <tr key={n}><td>{n}</td><td>{ov(q.balls)}</td><td>{q.r}</td><td>{q.w}</td><td>{q.balls ? (q.r * 6 / q.balls).toFixed(1) : '-'}</td></tr>)}
+          <tr key={n}><td>{n}</td><td>{ov(q.balls)}</td><td>{q.r}</td><td>{q.w}</td><td>{q.wd}</td><td>{q.nb}</td><td>{q.balls ? (q.r * 6 / q.balls).toFixed(1) : '-'}</td></tr>)}
       </tbody></table>
     </section>
   )

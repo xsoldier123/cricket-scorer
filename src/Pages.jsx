@@ -3,7 +3,7 @@ import { createUserWithEmailAndPassword, GoogleAuthProvider, signInAnonymously, 
 import { auth } from './firebase'
 import { line, result, STANDARD } from './scoring'
 
-const DEFAULTS = { overs: 6, players: 11, theme: 'dark', vibrate: true, mode: 'default', ...STANDARD }
+const DEFAULTS = { overs: 6, players: 11, theme: 'dark', mode: 'default', ...STANDARD }
 export function loadSettings() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('cs-settings')) } } catch { return DEFAULTS }
 }
@@ -76,11 +76,7 @@ export function Settings({ settings, set, matches, save, onLogout }) {
     <label><input type="checkbox" checked={settings[k]} onChange={e => set({ ...settings, [k]: e.target.checked })} /> {label}</label>
   )
   const penalty = (k, label) => (
-    <label>{label}
-      <select value={settings[k]} onChange={e => set({ ...settings, [k]: Number(e.target.value) })}>
-        {Array.from({ length: 11 }, (_, n) => <option key={n} value={n}>{n}</option>)}
-      </select>
-    </label>
+    <label><input type="checkbox" checked={settings[k] > 0} onChange={e => set({ ...settings, [k]: e.target.checked ? 1 : 0 })} /> {label}</label>
   )
   const backup = () => {
     const a = document.createElement('a')
@@ -109,7 +105,6 @@ export function Settings({ settings, set, matches, save, onLogout }) {
             <option value="dark">Dark</option><option value="light">Light</option>
           </select>
         </label>
-        {check('vibrate', 'Vibrate on wicket')}
       </section>
       <section className="card">
         <b>Match rules</b>
@@ -120,8 +115,8 @@ export function Settings({ settings, set, matches, save, onLogout }) {
         {settings.mode !== 'custom'
           ? <p className="muted">Wide and no ball add 1 run, all buttons show, and odd runs change strike.</p>
           : <>
-              {penalty('wideRuns', 'Runs added for a wide')}
-              {penalty('nbRuns', 'Runs added for a no ball')}
+              {penalty('wideRuns', 'Wide adds 1 run')}
+              {penalty('nbRuns', 'No ball adds 1 run')}
               <p className="muted">Show buttons</p>
               {check('showNb', 'No ball')}
               {check('showLb', 'Leg bye')}

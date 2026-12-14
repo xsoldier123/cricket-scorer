@@ -59,7 +59,7 @@ export default function App() {
       </header>
       {tab === 'new' && <NewMatch settings={settings} onCreate={m => { save(m); open(m.id) }} />}
       {tab === 'score' && (match
-        ? <Score key={match.id} m={match} save={save} vibrate={settings.vibrate} rules={rulesFor(settings)} />
+        ? <Score key={match.id} m={match} save={save} rules={rulesFor(settings)} />
         : <p className="center">Start a new match or open one from History.</p>)}
       {tab === 'history' && <History matches={matches} onOpen={open} onDelete={remove} />}
       {tab === 'settings' && <Settings settings={settings} set={setSettings} matches={matches} save={save} onLogout={logout} />}
