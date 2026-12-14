@@ -1,0 +1,34 @@
+:root { --bg:#0f3326; --card:#17432f; --text:#f5f6f0; --muted:#a9c4b6; --ball:#b3261e; --brass:#f2c14e; --danger:#ff9d94; color-scheme:dark; }
+:root[data-theme=light] { --bg:#f1f5ef; --card:#fff; --text:#10281f; --muted:#526b60; --danger:#b3261e; color-scheme:light; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px "Roboto Condensed",sans-serif-condensed,system-ui,sans-serif; }
+main { max-width:480px; margin:auto; padding:12px 12px 90px; }
+header { display:flex; justify-content:space-between; align-items:center; }
+h1 { font-size:1.3rem; }
+input,select,button { font:inherit; width:100%; padding:12px; color:var(--text); background:var(--card); border:1px solid #8886; border-radius:8px; }
+input[type=checkbox] { width:auto; }
+button { font-weight:700; cursor:pointer; }
+button:disabled { opacity:.35; }
+.primary, button.on { background:var(--ball); color:#fff; }
+.danger { color:var(--danger); }
+.muted { color:var(--muted); }
+label { display:block; margin:8px 0; font-size:.9rem; }
+.row { display:flex; gap:8px; margin:8px 0; }
+.row > * { flex:1; min-width:0; }
+.stack > * { margin-bottom:10px; }
+.card { background:var(--card); border-radius:12px; padding:14px; margin:10px 0; overflow-x:auto; }
+.board { background:#0a2119; color:#f5f6f0; border:4px solid #f5f6f0; border-radius:4px; padding:12px; text-align:center; }
+.score { color:var(--brass); font-size:5.5rem; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+.balls { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; min-height:36px; }
+.balls span { min-width:36px; height:36px; padding:0 4px; border-radius:18px; border:2px solid #8888; display:grid; place-items:center; font-weight:700; }
+.balls .out { background:var(--ball); color:#fff; }
+.balls .boundary { background:var(--brass); color:#10281f; }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:8px 0; }
+.grid.three { grid-template-columns:repeat(3,1fr); }
+.pad button { font-size:1.7rem; padding:14px 0; }
+table { width:100%; margin-top:8px; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+td,th { padding:4px; text-align:right; }
+td:first-child,th:first-child { text-align:left; }
+nav { position:fixed; left:0; right:0; bottom:0; display:flex; gap:6px; padding:8px; background:var(--bg); }
+nav button { padding:12px 2px; }
+.center { text-align:center; padding:40px 12px; }
